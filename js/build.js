@@ -177,7 +177,7 @@ Fliplet().then(function() {
                       vmData.codeError = false;
                       vmData.resentCode = false;
                     })
-                    .catch(function() {
+                    .catch(function(error) {
                       Fliplet.Analytics.trackEvent({
                         category: 'sms_verification',
                         action: 'authenticate_fail'
