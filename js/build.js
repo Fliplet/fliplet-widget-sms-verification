@@ -52,6 +52,7 @@ Fliplet().then(function() {
       codeErrorMessage: '',
       storedEmail: '',
       resentCode: false,
+      resending: false,
       sendValidationLabel: T('widgets.login.smsVerification.email.actions.send'),
       widgetId: widgetId,
       disableButton: false,
@@ -204,10 +205,16 @@ Fliplet().then(function() {
           this.showVerify();
         },
         resendCode: function() {
+          if (vmData.resending) {
+            return;
+          }
+
           Fliplet.Analytics.trackEvent({
             category: 'sms_verification',
             action: 'code_resend'
           });
+
+          vmData.resending = true;
 
           Fliplet.DataSources.connect(dataSourceId, {
             offline: false
@@ -223,12 +230,14 @@ Fliplet().then(function() {
               });
             })
             .then(function() {
+              vmData.resending = false;
               vmData.codeError = false;
               vmData.resentCode = true;
             })
             .catch(function(error) {
+              vmData.resending = false;
               // A refused resend (e.g. the resend cooldown) must not look like a new code was sent
-              vmData.codeErrorMessage = Fliplet.parseError(error);
+              vmData.codeErrorMessage = Fliplet.parseError(error) || T('widgets.login.smsVerification.errors.emailVerificationFailed');
               vmData.codeError = true;
               vmData.resentCode = false;
             });
@@ -357,6 +366,12 @@ Fliplet().then(function() {
               app.changeState('verify-code');
             }, 0);
           }
+        },
+        codeErrorMessage: function() {
+          // The message can change while codeError is already true, so codeError's watcher won't fire
+          setTimeout(function() {
+            app.changeState('verify-code');
+          }, 0);
         },
         resentCode: function(newVal) {
           if (newVal) {

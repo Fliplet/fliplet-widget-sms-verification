@@ -29,7 +29,7 @@
       </div>
       <p class="pin-error text-danger">\{{ codeErrorMessage }}</p>
       <button class="btn btn-primary verify-code" type="submit" data-translate="widgets.login.smsVerification.code.actions.verify">Verify</button>
-      <span v-on:click="resendCode" class="btn btn-link resend-code" data-translate="widgets.login.smsVerification.code.actions.resend">Resend verification code</span>
+      <span v-on:click="resendCode" class="btn btn-link resend-code" v-bind:class="{ disabled: resending }" data-translate="widgets.login.smsVerification.code.actions.resend">Resend verification code</span>
       <p class="pin-resent text-success" data-translate="widgets.login.smsVerification.code.newCodeSent">A new verification code was sent to your phone number.</p>
     </form>
   </div>
