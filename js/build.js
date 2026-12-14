@@ -40,6 +40,10 @@ Fliplet().then(function() {
       el.css('overflow', 'auto');
     }
 
+    // Goes up each time the person leaves or reopens the code screen, so a
+    // resend answered after that is ignored
+    var codeScreenVisit = 0;
+
     var vmData = {
       loading: true,
       auth: false,
@@ -191,6 +195,7 @@ Fliplet().then(function() {
             });
         },
         showVerify: function() {
+          codeScreenVisit++;
           vmData.auth = false;
           vmData.verifyCode = true;
           vmData.emailError = false;
@@ -216,6 +221,8 @@ Fliplet().then(function() {
 
           vmData.resending = true;
 
+          var visit = codeScreenVisit;
+
           Fliplet.DataSources.connect(dataSourceId, {
             offline: false
           })
@@ -231,11 +238,21 @@ Fliplet().then(function() {
             })
             .then(function() {
               vmData.resending = false;
+
+              if (visit !== codeScreenVisit) {
+                return;
+              }
+
               vmData.codeError = false;
               vmData.resentCode = true;
             })
             .catch(function(error) {
               vmData.resending = false;
+
+              if (visit !== codeScreenVisit) {
+                return;
+              }
+
               // A refused resend (e.g. the resend cooldown) must not look like a new code was sent
               vmData.codeErrorMessage = Fliplet.parseError(error) || T('widgets.login.smsVerification.errors.codeNotSent');
               vmData.codeError = true;
@@ -243,6 +260,7 @@ Fliplet().then(function() {
             });
         },
         back: function() {
+          codeScreenVisit++;
           vmData.code = '';
           vmData.codeError = false;
           vmData.resentCode = false;
@@ -361,20 +379,24 @@ Fliplet().then(function() {
           }
         },
         codeError: function(newVal) {
-          if (newVal) {
+          if (newVal && vmData.verifyCode) {
             setTimeout(function() {
               app.changeState('verify-code');
             }, 0);
           }
         },
         codeErrorMessage: function() {
+          if (!vmData.verifyCode) {
+            return;
+          }
+
           // The message can change while codeError is already true, so codeError's watcher won't fire
           setTimeout(function() {
             app.changeState('verify-code');
           }, 0);
         },
         resentCode: function(newVal) {
-          if (newVal) {
+          if (newVal && vmData.verifyCode) {
             setTimeout(function() {
               app.changeState('verify-code');
             }, 0);
