@@ -237,7 +237,7 @@ Fliplet().then(function() {
             .catch(function(error) {
               vmData.resending = false;
               // A refused resend (e.g. the resend cooldown) must not look like a new code was sent
-              vmData.codeErrorMessage = Fliplet.parseError(error) || T('widgets.login.smsVerification.errors.emailVerificationFailed');
+              vmData.codeErrorMessage = Fliplet.parseError(error) || T('widgets.login.smsVerification.errors.codeNotSent');
               vmData.codeError = true;
               vmData.resentCode = false;
             });
