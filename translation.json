@@ -28,6 +28,7 @@
         "errors": {
           "emailInvalid": "The email address is not valid.",
           "emailVerificationFailed": "Error verifying email",
+          "codeNotSent": "A new code could not be sent. Please try again.",
           "sessionNotFound": "Login session not found"
         }
       }
