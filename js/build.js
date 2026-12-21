@@ -134,6 +134,9 @@ Fliplet().then(function() {
         },
         validate: function() {
           var visit = codeScreenVisit;
+          // As they are now: after Back the person can type another address
+          var email = vmData.email;
+          var code = vmData.code;
 
           Fliplet.Analytics.trackEvent({
             category: 'sms_verification',
@@ -144,9 +147,9 @@ Fliplet().then(function() {
           })
             .then(function(dataSource) {
               var where = {
-                code: vmData.code
+                code: code
               };
-              where[columns[type + 'Match']] = vmData.email;
+              where[columns[type + 'Match']] = email;
 
               // Start session and verify code
               Fliplet.Session.get()
@@ -160,11 +163,11 @@ Fliplet().then(function() {
                       return Promise.all([
                         Fliplet.App.Storage.set({
                           'fl-chat-source-id': entry.dataSourceId,
-                          'fl-chat-auth-email': vmData.email,
+                          'fl-chat-auth-email': email,
                           'fl-sms-verification': entry
                         }),
                         Fliplet.Profile.set({
-                          'email': vmData.email,
+                          'email': email,
                           'phone': entry.data[columns[type + 'To']],
                           'user': user
                         })
@@ -230,13 +233,14 @@ Fliplet().then(function() {
           vmData.resending = true;
 
           var visit = codeScreenVisit;
+          var email = vmData.email;
 
           Fliplet.DataSources.connect(dataSourceId, {
             offline: false
           })
             .then(function(dataSource) {
               var where = {};
-              where[columns[type + 'Match']] = vmData.email;
+              where[columns[type + 'Match']] = email;
 
               return dataSource.sendValidation({
                 type: type,
